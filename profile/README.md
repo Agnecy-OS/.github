@@ -241,7 +241,7 @@ cd back-end
 
 ## Contributors & Maintainers
 
-Maintained by **[Agnecy-OS](https://github.com/Agnecy-OS)**.
+Maintained by **[Eyad Sharkawy](https://github.com/Eyad-Sharkawy)**.
 
 ---
 
