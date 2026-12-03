@@ -19,12 +19,12 @@ An enterprise-grade, multi-tenant agency management platform unifying client CRM
 
 <br/>
 
-[Explore Repositories](#ecosystem-repositories) •
+[Live App](https://agency-os.eyadsharkawy.tech) •
+[Live Demo](https://agency-os.eyadsharkawy.tech/demo) •
+[API Docs (Swagger)](https://agency-os-api.eyadsharkawy.tech/swagger-ui.html) •
+[Repositories](#ecosystem-repositories) •
 [Architecture](#system-architecture) •
-[Key Features](#key-features) •
-[Tech Stack](#technology-stack) •
-[Quick Start](#local-development-setup) •
-[Security & Multi-Tenancy](#security--multi-tenancy)
+[Quick Start](#local-development-setup)
 
 </div>
 
@@ -49,12 +49,23 @@ Agency OS streamlines everyday agency operations into a singular, cohesive works
 
 ---
 
+## Live Environment
+
+| Service | URL | Notes |
+|---|---|---|
+| **Web Application** | [agency-os.eyadsharkawy.tech](https://agency-os.eyadsharkawy.tech) | Angular 22 SPA hosted on Vercel |
+| **Demo Showcase Hub** | [agency-os.eyadsharkawy.tech/demo](https://agency-os.eyadsharkawy.tech/demo) | Pre-configured `OWNER`, `ADMIN`, `MEMBER`, and `CLIENT` personas with scheduled data resets |
+| **Back-End REST API** | [agency-os-api.eyadsharkawy.tech](https://agency-os-api.eyadsharkawy.tech) | Spring Boot 4.1 API & WebSocket server (`/api/v1/*`, `/ws-timer`) |
+| **API Reference (Swagger UI)** | [agency-os-api.eyadsharkawy.tech/swagger-ui.html](https://agency-os-api.eyadsharkawy.tech/swagger-ui.html) | Interactive OpenAPI 3 documentation with Keycloak PKCE auth |
+
+---
+
 ## Ecosystem Repositories
 
 | Repository | Description | Tech Stack | Status |
 |---|---|---|---|
-| [**front-end**](https://github.com/Agnecy-OS/front-end) | Modern SPA client with pure standalone architecture, reactive Signals, dark/light UI, and interactive demo personas. | Angular 22, TypeScript 6, Tailwind CSS v4, Signals, Vitest, STOMP | [![Front-End Tests](https://img.shields.io/badge/Vitest-Passing-brightgreen?style=flat-square)](https://vitest.dev/) |
-| [**back-end**](https://github.com/Agnecy-OS/back-end) | Enterprise REST API and real-time WebSocket server with Flyway schema-per-tenant multi-tenancy and PDF generation. | Java 21, Spring Boot 4.1, PostgreSQL, Keycloak, Apache PDFBox, JaCoCo | [![Back-End Coverage](https://img.shields.io/badge/Coverage-≥80%25-brightgreen?style=flat-square)](https://www.jacoco.org/) |
+| [**front-end**](https://github.com/Agnecy-OS/front-end) | Modern SPA client with pure standalone architecture, reactive Signals, dark/light UI, and interactive demo personas. | Angular 22, TypeScript 6, Tailwind CSS v4, NgRx Signals, Vitest, STOMP | [![Front-End Tests](https://img.shields.io/badge/Vitest-Passing-brightgreen?style=flat-square)](https://vitest.dev/) |
+| [**back-end**](https://github.com/Agnecy-OS/back-end) | Enterprise REST API and real-time WebSocket server with Flyway schema-per-tenant multi-tenancy and PDF generation. | Java 21, Spring Boot 4.1, PostgreSQL, Keycloak, Apache PDFBox, ICU4J, JaCoCo | [![Back-End Coverage](https://img.shields.io/badge/Coverage-≥80%25-brightgreen?style=flat-square)](https://www.jacoco.org/) |
 
 ---
 
@@ -75,7 +86,7 @@ graph TB
         TSF["Tenant Security Interceptor<br/>(Validates X-Tenant-ID)"]
         REST["REST API Controllers<br/>(/api/v1/*)"]
         WS["WebSocket / STOMP Broker<br/>(/ws-timer, /topic)"]
-        PDF["Apache PDFBox Engine<br/>(Branded PDF Invoices)"]
+        PDF["Apache PDFBox + ICU4J Engine<br/>(Branded & BiDi/Arabic PDF Invoices)"]
     end
 
     subgraph DatabaseLayer ["PostgreSQL 15+ (Schema-per-Tenant)"]
@@ -105,7 +116,7 @@ graph TB
 
 ### Database Schema-Level Multi-Tenancy
 - Complete data isolation with dedicated PostgreSQL schemas (`tenant_<slug>_<suffix>`) provisioned automatically on workspace creation.
-- Tenant context dynamically resolved via the `X-Tenant-ID` request header with strict authorization checks.
+- Tenant context dynamically resolved via the `X-Tenant-ID` request header with strict membership validation.
 
 ### Client CRM & Project Scoping
 - Manage client lifecycles (`PROSPECT`, `ACTIVE`, `INACTIVE`), billing contacts, and notes.
@@ -121,8 +132,12 @@ graph TB
 
 ### Automated PDF Invoice Engine
 - 1-click aggregation of unbilled billable hours mapped against project hourly rates.
-- Generates pixel-perfect, multi-page branded PDF invoices with itemized task breakdowns using Apache PDFBox.
+- Generates pixel-perfect, multi-page branded PDF invoices with itemized task breakdowns using Apache PDFBox and ICU4J, including full Unicode, Arabic text shaping, and BiDi/RTL rendering support.
 - Built-in in-app PDF preview modal and payment tracking (`DRAFT`, `SENT`, `PAID`, `CANCELLED`).
+
+### Interactive Demo Showcase & Automated Resets
+- Dedicated `/demo` Showcase Hub with pre-seeded showcase accounts across every role (`OWNER`, `ADMIN`, `MEMBER`, `CLIENT`) and one-click credential copy.
+- Automated scheduled demo reset (`DemoDataResetScheduler`) keeps the live sandbox clean and predictable.
 
 ### Enterprise Identity & Access Control
 - Integrated Keycloak OpenID Connect / OAuth2 Resource Server validation.
@@ -134,13 +149,13 @@ graph TB
 
 | Domain | Technologies & Libraries |
 |---|---|
-| **Front-End** | **Angular 22**, **TypeScript 6**, **Tailwind CSS v4**, Angular Signals (`signal`, `computed`, `effect`, `httpResource`), `@angular/router`, RxJS |
-| **Back-End** | **Java 21 (Temurin)**, **Spring Boot 4.1**, Spring Data JPA, Hibernate, Spring Security, Spring WebSocket (STOMP), Flyway |
+| **Front-End** | **Angular 22**, **TypeScript 6**, **Tailwind CSS v4**, Angular Signals (`signal`, `computed`, `effect`, `httpResource`), **NgRx Signals**, `@angular/router`, RxJS, `keycloak-js`, `@stomp/stompjs` |
+| **Back-End** | **Java 21 (Temurin)**, **Spring Boot 4.1**, Spring Data JPA, Hibernate, Spring Security, Spring WebSocket (STOMP/SockJS), Flyway, Springdoc OpenAPI |
 | **Identity & Auth** | **Keycloak OIDC**, OAuth2 Resource Server, JWT with PKCE, Spring Security SpEL Method Authorization |
 | **Database** | **PostgreSQL 15+** with Schema-per-Tenant architecture |
-| **Document Processing**| **Apache PDFBox 3.0** |
-| **Testing & Quality** | **Vitest**, **JaCoCo (≥80% line coverage)**, **Spotless** (Google Java Format), **Checkstyle**, **SonarQube**, **ESLint**, **Prettier** |
-| **DevOps & Packaging** | **Docker**, **Docker Compose**, **Jenkins CI/CD Pipeline** |
+| **Document Processing** | **Apache PDFBox 3.0.2**, **ICU4J 76.1** (Unicode shaping & BiDi/RTL support) |
+| **Testing & Quality** | **Vitest**, **Testcontainers**, **JaCoCo (≥80% line coverage)**, **Spotless** (Google Java Format), **Checkstyle**, **SonarQube**, **ESLint**, **Prettier**, **k6** |
+| **DevOps & Hosting** | **Docker**, **Docker Compose**, **Jenkins CI/CD Pipeline**, **GitHub Actions**, **Vercel** |
 
 ---
 
@@ -148,18 +163,18 @@ graph TB
 
 ### Prerequisites
 - **Java 21+** (Eclipse Temurin recommended)
-- **Node.js 20+** & **npm 10+**
+- **Node.js 22+** & **npm 10+**
 - **PostgreSQL 15+**
-- **Keycloak 24+** (configured with `agency-os` realm)
-- **Docker & Docker Compose** (optional for containerized run)
+- **Keycloak** (or point to a configured realm `agency-os-realm` with client `agency-os-frontend`)
+- **Docker & Docker Compose** (optional for containerized run and integration/stress tests)
 
 ---
 
 ### 1. Start Infrastructure (PostgreSQL & Keycloak)
 
-Make sure PostgreSQL and Keycloak are up and running:
+Ensure PostgreSQL and Keycloak are running and accessible:
 - **PostgreSQL**: `localhost:5432` (database: `agency_os`)
-- **Keycloak**: `http://localhost:8080` (realm: `agency-os`, client: `agency-os-frontend` & `agency-os-backend`)
+- **Keycloak**: configured realm (`agency-os-realm`) and frontend PKCE client (`agency-os-frontend`)
 
 ---
 
@@ -179,7 +194,7 @@ cp .env.example .env
 
 - API Base URL: `http://localhost:8080/api/v1`
 - Swagger / OpenAPI Docs: `http://localhost:8080/swagger-ui.html`
-- WebSocket Endpoint: `ws://localhost:8080/ws-timer`
+- WebSocket Endpoint (SockJS): `http://localhost:8080/ws-timer`
 
 ---
 
@@ -224,7 +239,7 @@ HTTP Request Headers:
 ### Front-End Quality Gates
 ```bash
 cd front-end
-npm run test           # Vitest unit tests
+npm run test:ci        # Vitest unit tests with coverage
 npm run lint           # ESLint verification
 npm run format:check   # Prettier verification
 ```
@@ -232,9 +247,9 @@ npm run format:check   # Prettier verification
 ### Back-End Quality Gates
 ```bash
 cd back-end
-./mvnw clean test                       # Unit & integration tests
-./mvnw jacoco:report                   # Coverage report (≥80% gate)
-./mvnw spotless:check checkstyle:check # Code style validation
+./mvnw verify                           # Unit & Testcontainers integration tests
+./mvnw jacoco:report                    # Coverage report (≥80% gate)
+./mvnw spotless:check checkstyle:check  # Code style validation
 ```
 
 ---
